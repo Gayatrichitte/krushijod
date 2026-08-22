@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Krushiजोड — Connecting Farmers, People &amp; Resources</title>
+  <meta name="description" content="Krushiजोड is a local agricultural resource platform connecting farmers with nearby labour, agricultural equipment rentals, and trusted dealers in Kopargaon and surrounding villages.">
+  <link rel="stylesheet" href="styles.css">
+  <!-- Lucide Icons via CDN for lightweight clean SVG rendering -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+  <!-- App Header -->
+  <header class="header">
+    <div class="header-container">
+      <!-- Hamburger for mobile -->
+      <button id="sidebar-toggle-btn" class="icon-btn sidebar-toggle" title="Menu">
+        <i data-lucide="menu" style="width: 20px; height: 20px;"></i>
+      </button>
+
+      <a href="#" class="logo-brand" id="logo-btn">
+        Krushi<span class="marathi-part">जोड</span>
+      </a>
+
+      <!-- Public Navigation Links (Visible on desktop header) -->
+      <nav id="header-nav-container">
+        <ul class="header-nav-links">
+          <li><a href="#" id="nav-link-home" onclick="handleNavClick('home', event)">Home</a></li>
+          <li><a href="#" id="nav-link-how" onclick="handleNavClick('howitworks', event)">How It Works</a></li>
+          <li><a href="#" id="nav-link-labour" onclick="handleNavClick('labour', event)">Labour</a></li>
+          <li><a href="#" id="nav-link-equipment" onclick="handleNavClick('equipment', event)">Equipment</a></li>
+          <li><a href="#" id="nav-link-community" onclick="handleNavClick('community', event)">Community</a></li>
+          <li><a href="#" id="nav-link-dealers" onclick="handleNavClick('dealers', event)">Dealers</a></li>
+          <li><a href="#" id="nav-link-about" onclick="handleNavClick('about', event)">About</a></li>
+        </ul>
+      </nav>
+
+      <div class="header-actions">
+        <!-- Low Bandwidth Mode Toggle -->
+        <button id="low-data-btn" class="icon-btn" title="Toggle Low Bandwidth Mode" onclick="toggleLowDataMode()">
+          <i data-lucide="wifi-off" style="width: 18px; height: 18px;"></i>
+        </button>
+
+        <!-- Language Switcher -->
+        <select id="lang-select" class="lang-selector">
+          <option value="mr">मराठी</option>
+          <option value="hi">हिन्दी</option>
+          <option value="en" selected>English</option>
+        </select>
+
+        <!-- Notification Bell -->
+        <button id="notif-btn" class="icon-btn" title="Notifications">
+          <i data-lucide="bell" style="width: 18px; height: 18px;"></i>
+          <span class="badge-dot" id="notif-dot"></span>
+        </button>
+
+        <!-- Auth Actions: Login & Register -->
+        <div id="auth-actions-group" style="display: flex; gap: 0.5rem;">
+          <button id="auth-login-btn" class="btn-secondary btn-sm" onclick="openLoginModal()">Login</button>
+          <button id="auth-register-btn" class="btn-primary btn-sm" onclick="openRegisterModal()">Register</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Notification Dropdown Popover -->
+  <div id="notification-popover" class="notification-popover" style="display: none;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; border-bottom: 1px solid var(--border-subtle); padding-bottom: 0.5rem;">
+      <h4 style="font-size: 0.95rem; font-weight: 700;">Notifications</h4>
+      <span style="font-size: 0.75rem; color: var(--leaf-green); cursor: pointer;" id="mark-read-btn">Mark all read</span>
+    </div>
+    <div id="notifications-list-container"></div>
+  </div>
+
+  <!-- Sidebar Overlay (mobile) -->
+  <div id="sidebar-overlay" class="sidebar-overlay" style="display: none;"></div>
+
+  <!-- App Layout: Sidebar + Main -->
+  <div class="app-layout">
+    <!-- Left Sidebar (shown when authenticated) -->
+    <aside class="sidebar" id="app-sidebar" style="display: none;">
+      <!-- Sidebar rendered dynamically by app.js -->
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-wrapper" id="app-view-container">
+      <!-- Rendered dynamically by app.js -->
+    </main>
+  </div>
+
+  <!-- Global Modal Overlay Container -->
+  <div id="modal-overlay" class="modal-backdrop" style="display: none;">
+    <div class="modal-content" id="modal-body-container">
+      <!-- Dynamic modal content -->
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-content">
+      <div>
+        <div class="footer-brand">Krushi<span style="color: var(--leaf-green);">जोड</span></div>
+        <p style="font-size: 0.9rem; color: var(--text-muted); max-width: 450px;" id="footer-tagline">
+          Connecting Farmers, People &amp; Resources across Kopargaon, Shirdi, Yeola &amp; neighboring villages.
+        </p>
+        <p style="font-size: 0.8rem; color: var(--leaf-green); font-weight: 600; margin-top: 0.4rem;">
+          📱 SMS &amp; WhatsApp Notification Fallback Enabled for Rural Connectivity
+        </p>
+      </div>
+      <div style="font-size: 0.85rem; color: var(--text-muted); text-align: right;">
+        <p>© 2026 Krushiजोड Platform. Built for Indian Agriculture (Team Syntrix).</p>
+        <p style="margin-top: 0.3rem;">Smart Kopargaon Hackathon (SKH)</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Include Application Scripts -->
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
