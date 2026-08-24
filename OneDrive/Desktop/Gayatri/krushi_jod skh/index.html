@@ -55,10 +55,9 @@
           <span class="badge-dot" id="notif-dot"></span>
         </button>
 
-        <!-- Auth Actions: Login & Register -->
+        <!-- Auth Action: Login / Register -->
         <div id="auth-actions-group" style="display: flex; gap: 0.5rem;">
-          <button id="auth-login-btn" class="btn-secondary btn-sm" onclick="openLoginModal()">Login</button>
-          <button id="auth-register-btn" class="btn-primary btn-sm" onclick="openRegisterModal()">Register</button>
+          <button id="auth-combined-btn" class="btn-primary btn-sm" onclick="openLoginModal()">Login / Register</button>
         </div>
       </div>
     </div>
@@ -67,7 +66,7 @@
   <!-- Notification Dropdown Popover -->
   <div id="notification-popover" class="notification-popover" style="display: none;">
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; border-bottom: 1px solid var(--border-subtle); padding-bottom: 0.5rem;">
-      <h4 style="font-size: 0.95rem; font-weight: 700;">Notifications</h4>
+      <h4 id="notifications-title" style="font-size: 0.95rem; font-weight: 700;">Notifications</h4>
       <span style="font-size: 0.75rem; color: var(--leaf-green); cursor: pointer;" id="mark-read-btn">Mark all read</span>
     </div>
     <div id="notifications-list-container"></div>

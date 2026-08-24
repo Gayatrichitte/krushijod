@@ -255,13 +255,41 @@ function handleNavClick(target, event) {
     else if (!state.isAuthenticated) openLoginModal();
     else navigateTo(`${state.currentUser.role}-dash`);
   } else if (target === "about") {
-    alert("🌾 Krushiजोड Platform (Team Syntrix) — Built for Smart Kopargaon Hackathon (SKH 2026).");
+    alert(t("aboutPlatform"));
   }
 }
 
 function updateUIStrings() {
   langSelect.value = state.currentLang;
   updateNotificationBadge();
+
+  const navMap = {
+    "nav-link-home": t("navHome"),
+    "nav-link-how": t("navHowItWorks"),
+    "nav-link-labour": t("navLabour"),
+    "nav-link-equipment": t("navEquipment"),
+    "nav-link-community": t("navCommunity"),
+    "nav-link-dealers": t("navDealers"),
+    "nav-link-about": t("navAbout")
+  };
+
+  Object.entries(navMap).forEach(([id, label]) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = label;
+  });
+
+  const notificationsTitle = document.getElementById("notifications-title");
+  if (notificationsTitle) notificationsTitle.textContent = t("notifications");
+
+  const markReadBtn = document.getElementById("mark-read-btn");
+  if (markReadBtn) markReadBtn.textContent = t("markAllRead");
+
+  const combinedAuthBtn = document.getElementById("auth-combined-btn");
+  if (combinedAuthBtn) {
+    combinedAuthBtn.textContent = `${t("login")} / ${t("register")}`;
+  }
+
+  document.title = `${t("brand")} — ${t("tagline")}`;
 
   if (state.isAuthenticated) {
     authGroup.innerHTML = `
@@ -272,8 +300,7 @@ function updateUIStrings() {
     `;
   } else {
     authGroup.innerHTML = `
-      <button class="btn-secondary btn-sm" onclick="openLoginModal()">${t("login")}</button>
-      <button class="btn-primary btn-sm" onclick="openRegisterModal()">${t("register")}</button>
+      <button id="auth-combined-btn" class="btn-primary btn-sm" onclick="openLoginModal()">${t("login")} / ${t("register")}</button>
     `;
   }
 }
@@ -290,7 +317,7 @@ function renderNotificationsList() {
   const container = document.getElementById("notifications-list-container");
 
   if (filtered.length === 0) {
-    container.innerHTML = `<p style="font-size: 0.85rem; color: var(--text-muted); padding: 0.5rem 0;">No new notifications.</p>`;
+    container.innerHTML = `<p style="font-size: 0.85rem; color: var(--text-muted); padding: 0.5rem 0;">${t("noNewNotifications")}</p>`;
     return;
   }
 
@@ -307,7 +334,7 @@ function toggleLowDataMode() {
   document.body.classList.toggle("low-bandwidth-mode", state.isLowDataMode);
   const btn = document.getElementById("low-data-btn");
   btn.style.borderColor = state.isLowDataMode ? "var(--leaf-green)" : "var(--border-subtle)";
-  alert(state.isLowDataMode ? "📶 Low Bandwidth Mode Enabled (Images & heavy visual assets disabled)." : "📶 Low Bandwidth Mode Disabled.");
+  alert(state.isLowDataMode ? t("lowDataEnabled") : t("lowDataDisabled"));
 }
 
 // ==========================================
@@ -331,28 +358,28 @@ function renderSidebar() {
   const roleInfo = roleMap[role] || roleMap.farmer;
 
   const farmerMenuItems = [
-    { view: "farmer-dash",      icon: "home",            label: "Dashboard" },
+    { view: "farmer-dash",      icon: "home",            label: t("dashboard") },
     { view: "farmer-labour",    icon: "users",           label: t("navLabour") },
     { view: "farmer-community", icon: "users-round",     label: t("communityRequestsTitle") },
     { view: "farmer-equip",     icon: "tractor",         label: t("navEquipment") },
     { view: "farmer-dealers",   icon: "store",           label: t("navDealers") },
-    { view: "farmer-bookings",  icon: "calendar-check",  label: "My Bookings", badge: state.bookings.length },
-    { view: "farmer-favorites", icon: "bookmark",        label: "Saved Contacts", badge: state.savedFavorites.length || null }
+    { view: "farmer-bookings",  icon: "calendar-check",  label: t("myBookings"), badge: state.bookings.length },
+    { view: "farmer-favorites", icon: "bookmark",        label: t("savedContacts"), badge: state.savedFavorites.length || null }
   ];
 
   const labourMenuItems = [
-    { view: "labour-dash",      icon: "layout-dashboard", label: "Dashboard" },
+    { view: "labour-dash",      icon: "layout-dashboard", label: t("dashboard") },
     { view: "labour-community", icon: "users-round",     label: t("communityRequestsTitle") },
-    { view: "labour-jobs",      icon: "briefcase",        label: "Incoming Jobs" },
-    { view: "labour-profile",   icon: "user-circle-2",    label: "My Profile" },
-    { view: "labour-earnings",  icon: "indian-rupee",     label: "My Earnings" }
+    { view: "labour-jobs",      icon: "briefcase",        label: t("incomingJobs") },
+    { view: "labour-profile",   icon: "user-circle-2",    label: t("myProfile") },
+    { view: "labour-earnings",  icon: "indian-rupee",     label: t("myEarnings") }
   ];
 
   const dealerMenuItems = [
-    { view: "dealer-dash",      icon: "layout-dashboard", label: "Dashboard" },
-    { view: "dealer-fleet",     icon: "tractor",          label: "My Equipment Fleet" },
-    { view: "dealer-requests",  icon: "clipboard-list",   label: "Rental Requests" },
-    { view: "dealer-analytics", icon: "bar-chart-2",      label: "Analytics & Revenue" }
+    { view: "dealer-dash",      icon: "layout-dashboard", label: t("dashboard") },
+    { view: "dealer-fleet",     icon: "tractor",          label: t("myEquipmentFleet") },
+    { view: "dealer-requests",  icon: "clipboard-list",   label: t("rentalRequests") },
+    { view: "dealer-analytics", icon: "bar-chart-2",      label: t("analyticsRevenue") }
   ];
 
   const menuMap = { farmer: farmerMenuItems, labour: labourMenuItems, dealer: dealerMenuItems };
@@ -371,7 +398,7 @@ function renderSidebar() {
 
   sidebarEl.innerHTML = `
     <div class="sidebar-role-section">
-      <div class="sidebar-role-label">Logged In Role</div>
+      <div class="sidebar-role-label">${t("loggedInRole")}</div>
       <div class="sidebar-role-badge">
         <div class="sidebar-role-icon ${roleInfo.iconClass}">
           <i data-lucide="${roleInfo.icon}" style="width: 20px; height: 20px;"></i>
@@ -382,12 +409,12 @@ function renderSidebar() {
         </div>
       </div>
       <div style="font-size: 0.72rem; color: rgba(255,255,255,0.7); text-align: center; margin-top: 0.3rem;">
-        🔒 Fixed Role (No client switch)
+        🔒 ${t("fixedRole")}
       </div>
     </div>
 
     <nav class="sidebar-nav">
-      <div class="sidebar-section-title">Navigation</div>
+      <div class="sidebar-section-title">${t("navigation")}</div>
       ${menuHTML}
     </nav>
 
@@ -395,7 +422,7 @@ function renderSidebar() {
       <div style="display: flex; align-items: center; gap: 0.4rem; justify-content: center;">
         <i data-lucide="map-pin" style="width: 12px; height: 12px; color: var(--leaf-green);"></i>
         <span>${state.currentLocation.name[state.currentLang] || state.currentLocation.name.en}</span>
-        <button style="background: none; border: none; color: var(--leaf-green); font-size: 0.72rem; font-weight: 700; cursor: pointer; padding: 0;" onclick="openLocationModal()">Change</button>
+        <button style="background: none; border: none; color: var(--leaf-green); font-size: 0.72rem; font-weight: 700; cursor: pointer; padding: 0;" onclick="openLocationModal()">${t("change")}</button>
       </div>
     </div>
   `;
@@ -549,7 +576,7 @@ function renderLandingPage() {
                 <span>⭐ ${eq.rating} (${eq.reviewCount} ${t("ratingsCount")})</span>
               </div>
               <div class="item-price">₹${eq.hourlyRate} / hour</div>
-              <button class="btn-secondary btn-sm" onclick="openLoginModal()">Login to View Details &amp; Book</button>
+              <button class="btn-secondary btn-sm" onclick="openLoginModal()">${t("loginToViewDetails")}</button>
             </div>
           </div>
         `).join("")}
@@ -579,7 +606,7 @@ function renderLandingPage() {
           <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">
             Farmer: Rajesh Patil • Date: Tomorrow 8:00 AM • Offered: ₹650/day
           </p>
-          <button class="btn-primary btn-sm" onclick="openRegisterModal()">Join Platform to Access Community Requests</button>
+          <button class="btn-primary btn-sm" onclick="openRegisterModal()">${t("joinPlatformCommunity")}</button>
         </div>
       </div>
     </div>
@@ -612,10 +639,9 @@ function renderAuthModal() {
     </div>
 
     ${state.authMode === 'register' ? `
-      <!-- Fixed Role Selection at Signup -->
       <div style="margin-bottom: 1.25rem;">
         <label style="display: block; font-size: 0.85rem; font-weight: 700; margin-bottom: 0.4rem; color: var(--forest-deep);">
-          Select Account Role (Fixed at registration):
+          ${t("selectAccountRole")}
         </label>
         <div class="role-cards-container">
           <div class="role-card-select ${state.signupRole === 'farmer' ? 'active' : ''}" onclick="state.signupRole='farmer'; renderAuthModal();">
@@ -642,34 +668,34 @@ function renderAuthModal() {
         <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
         <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
       </svg>
-      <span>Continue with Google / Gmail</span>
+      <span>${t("continueWithGoogle")}</span>
     </button>
 
     <div class="divider-with-text">
-      <span>Or ${state.authMode === 'login' ? 'Sign In with Email' : 'Register with Email'}</span>
+      <span>${state.authMode === 'login' ? t("signInWithEmail") : t("registerWithEmail")}</span>
     </div>
 
     <form onsubmit="handleAuthSubmit(event)">
       ${state.authMode === 'register' ? `
         <div style="margin-bottom: 0.85rem;">
-          <label style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.2rem;">Full Name</label>
-          <input type="text" id="auth-name" required placeholder="e.g. Rajesh Patil" class="filter-input" style="width: 100%;">
+          <label style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.2rem;">${t("fullName")}</label>
+          <input type="text" id="auth-name" required placeholder="${t("exampleName")}" class="filter-input" style="width: 100%;">
         </div>
       ` : ''}
 
       <div style="margin-bottom: 0.85rem;">
-        <label style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.2rem;">Gmail Address</label>
+        <label style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.2rem;">${t("gmailAddress")}</label>
         <input type="email" id="auth-email" required placeholder="name@gmail.com" class="filter-input" style="width: 100%;">
       </div>
 
       <div style="margin-bottom: 0.85rem;">
-        <label style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.2rem;">Password</label>
+        <label style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.2rem;">${t("password")}</label>
         <input type="password" required placeholder="••••••••" class="filter-input" style="width: 100%;">
       </div>
 
       ${state.authMode === 'register' ? `
         <div style="margin-bottom: 0.85rem;">
-          <label style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.2rem;">Village / Location</label>
+          <label style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.2rem;">${t("villageLocation")}</label>
           <select id="auth-village" class="filter-select" style="width: 100%;">
             ${APP_DATA.locations.map(loc => `<option value="${loc.name.en}">${loc.name.en} (${loc.district})</option>`).join("")}
           </select>
@@ -689,12 +715,12 @@ function renderAuthModal() {
 function openGoogleAccountPicker() {
   modalBody.innerHTML = `
     <div class="modal-header">
-      <h3 class="modal-title">Sign in with Google</h3>
+      <h3 class="modal-title">${t("signInWithGoogleTitle")}</h3>
       <button class="close-btn" onclick="closeModal()">✕</button>
     </div>
 
     <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1.25rem;">
-      Select a Google Account (Fixed Role is attached):
+      ${t("selectGoogleAccount")}
     </p>
 
     <div style="display: flex; flex-direction: column; gap: 0.75rem;">
@@ -751,7 +777,7 @@ function completeAuth(name, email, role, village) {
 }
 
 function handleLogout() {
-  if (confirm("Do you want to log out of Krushiजोड?")) {
+  if (confirm(t("logoutConfirm"))) {
     state.isAuthenticated = false;
     state.currentUser = null;
     persistState();
@@ -855,7 +881,7 @@ function renderFarmerDashboard() {
           <button class="btn-secondary btn-sm" onclick="openRatingModal('${activeBooking.id}', '${activeBooking.title}')">
             <i data-lucide="star" style="width: 14px;"></i> Complete &amp; Rate
           </button>
-          <button class="btn-secondary btn-sm" style="color: #DC2626;" onclick="alert('Dispute reported to Krushiजोड support team.')">
+          <button class="btn-secondary btn-sm" style="color: #DC2626;" onclick="alert('${t("disputeReported")}')">
             ${t("disputeBooking")}
           </button>
         </div>
@@ -1153,7 +1179,7 @@ function openPostCommunityModal() {
     <form onsubmit="handlePostCommunitySubmit(event)">
       <div style="margin-bottom: 0.85rem;">
         <label style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.2rem;">Crop Task / Work Type</label>
-        <input type="text" id="comm-crop" required placeholder="e.g. Sugarcane Harvesting / Onion Planting" class="filter-input" style="width: 100%;">
+        <input type="text" id="comm-crop" required placeholder="${t("exampleCrop")}" class="filter-input" style="width: 100%;">
       </div>
 
       <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.85rem; margin-bottom: 0.85rem;">
@@ -1169,12 +1195,12 @@ function openPostCommunityModal() {
 
       <div style="margin-bottom: 0.85rem;">
         <label style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.2rem;">Scheduled Work Date &amp; Shift</label>
-        <input type="text" id="comm-date" required placeholder="e.g. Tomorrow, 8:00 AM" class="filter-input" style="width: 100%;">
+        <input type="text" id="comm-date" required placeholder="${t("exampleDate")}" class="filter-input" style="width: 100%;">
       </div>
 
       <div style="margin-bottom: 1.25rem;">
         <label style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.2rem;">Description &amp; Perks</label>
-        <textarea id="comm-desc" required placeholder="Details about farm location, tea/meal provision..." class="filter-input" style="width: 100%; height: 75px;"></textarea>
+        <textarea id="comm-desc" required placeholder="${t("farmDetailsPlaceholder")}" class="filter-input" style="width: 100%; height: 75px;"></textarea>
       </div>
 
       <div style="text-align: right;">
@@ -1196,7 +1222,7 @@ function handlePostCommunitySubmit(e) {
 
   krushiBackend.postCommunityRequest({ cropType: crop, requiredWorkers: workers, dailyWage: wage, workDate: date, description: desc });
   closeModal();
-  alert("✅ Community Group Labour Request posted successfully!");
+  alert(t("communityRequestPosted"));
   renderFarmerCommunity();
 }
 
@@ -1212,7 +1238,7 @@ function repeatCommunityRequest(reqId) {
     description: req.description
   });
 
-  alert("✅ Repeated request posted for next week!");
+  alert(t("requestRepeated"));
   renderFarmerCommunity();
 }
 
@@ -1447,7 +1473,7 @@ function renderDealersSection() {
               <h3 style="font-size: 1.25rem; font-weight: 700; color: var(--forest-deep);">${dealer.name}</h3>
               <p style="color: var(--text-muted); font-size: 0.9rem;">📍 ${dealer.location} • Contact: ${dealer.contactPerson}</p>
             </div>
-            <button class="btn-primary btn-sm" onclick="alert('Calling Dealer ${dealer.name} at ${dealer.phone}...')">
+            <button class="btn-primary btn-sm" onclick="alert('${t("callingDealer")} ${dealer.name} at ${dealer.phone}...')">
               <i data-lucide="phone" style="width: 14px;"></i> ${dealer.phone}
             </button>
           </div>
@@ -1461,7 +1487,7 @@ function renderDealersSection() {
                 <strong style="font-size: 1rem; color: var(--forest-deep);">${model.name}</strong>
                 <span style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.5rem;">Engine: ${model.power}</span>
                 <span style="font-size: 1.15rem; font-weight: 700; color: var(--leaf-green); margin-top: auto; margin-bottom: 0.75rem;">${model.price}</span>
-                <button class="btn-secondary btn-sm" onclick="alert('Callback request submitted!')">Request Callback</button>
+                <button class="btn-secondary btn-sm" onclick="alert('${t("callbackSubmitted")}')">${t("requestCallback")}</button>
               </div>
             `).join("")}
           </div>
@@ -1474,13 +1500,13 @@ function renderDealersSection() {
 function renderFarmerBookings() {
   appContainer.innerHTML = `
     <div style="margin-bottom: 1.5rem;">
-      <h2 class="section-title">My Bookings History</h2>
-      <p style="color: var(--text-muted); font-size: 0.95rem;">Permanent history of all your active &amp; completed bookings.</p>
+      <h2 class="section-title">${t("myBookingsHistory")}</h2>
+      <p style="color: var(--text-muted); font-size: 0.95rem;">${t("permanentHistory")}</p>
     </div>
 
     ${state.bookings.length === 0 ? `
       <div style="background: white; border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 3rem; text-align: center;">
-        <p style="color: var(--text-muted);">No bookings found.</p>
+        <p style="color: var(--text-muted);">${t("noBookingsFound")}</p>
       </div>
     ` : `
       <div style="display: flex; flex-direction: column; gap: 1rem;">
@@ -1499,9 +1525,9 @@ function renderFarmerBookings() {
               <div>Total: ₹${b.totalAmount || 3500}</div>
             </div>
             <div class="contact-action-bar">
-              <button class="btn-primary btn-sm" onclick="alert('Calling ${b.providerName}...')">Call Phone</button>
-              <button class="btn-secondary btn-sm" onclick="openRatingModal('${b.id}', '${b.title}')">Rate &amp; Review</button>
-              <button class="btn-secondary btn-sm" style="color: #DC2626;" onclick="alert('Dispute reported.')">Report Issue</button>
+              <button class="btn-primary btn-sm" onclick="alert('Calling ${b.providerName}...')">${t("callPhone")}</button>
+              <button class="btn-secondary btn-sm" onclick="openRatingModal('${b.id}', '${b.title}')">${t("rateAndReview")}</button>
+              <button class="btn-secondary btn-sm" style="color: #DC2626;" onclick="alert('Dispute reported.')">${t("reportIssue")}</button>
             </div>
           </div>
         `).join("")}
@@ -1521,7 +1547,7 @@ function renderFarmerFavorites() {
 
     ${favItems.length === 0 ? `
       <div style="background: white; border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 3rem; text-align: center;">
-        <p style="color: var(--text-muted);">No saved contacts yet. Tap ❤️ on any labour card to save.</p>
+        <p style="color: var(--text-muted);">${t("noSavedContacts")}</p>
       </div>
     ` : `
       <div class="cards-grid">
@@ -1557,16 +1583,15 @@ function renderLabourDashboard() {
   appContainer.innerHTML = `
     <div class="dashboard-top">
       <div>
-        <h2 class="greeting-text">Namaskar, ${state.currentUser.name} 🌾</h2>
-        <p style="color: var(--text-muted); font-size: 0.88rem; margin-top: 0.2rem;">📍 Village: ${state.currentUser.village || 'Kopargaon'} • Role: Agricultural Labour</p>
+        <h2 class="greeting-text">${t("greeting")}, ${state.currentUser.name} 🌾</h2>
+        <p style="color: var(--text-muted); font-size: 0.88rem; margin-top: 0.2rem;">📍 ${t("villageLabel")}: ${state.currentUser.village || 'Kopargaon'} • ${t("roleLabour")}</p>
       </div>
       <div style="display: flex; align-items: center; gap: 0.5rem; background: white; padding: 0.5rem 1rem; border-radius: var(--radius-full); border: 1px solid var(--border-subtle);">
         <span style="width: 10px; height: 10px; background: #22C55E; border-radius: 50%;"></span>
-        <span style="font-size: 0.85rem; font-weight: 700; color: var(--status-confirmed);">Available for Work</span>
+        <span style="font-size: 0.85rem; font-weight: 700; color: var(--status-confirmed);">${t("availableForWork")}</span>
       </div>
     </div>
 
-    <!-- Stats Row -->
     <div class="stats-grid">
       <div class="stat-card">
         <div class="stat-card-label">Upcoming Jobs</div>
@@ -1582,32 +1607,30 @@ function renderLabourDashboard() {
       </div>
     </div>
 
-    <!-- SMS / WhatsApp Fallback Notice -->
     <div style="background: var(--leaf-light); border: 1px solid rgba(42, 123, 76, 0.2); border-radius: var(--radius-md); padding: 0.85rem 1.25rem; margin-bottom: 2rem;">
       <p style="font-size: 0.85rem; color: var(--forest-deep); font-weight: 600;">
         ${t("smsWhatsAppNotice")}
       </p>
     </div>
 
-    <!-- Quick Actions -->
-    <h3 class="section-title">Quick Actions</h3>
+    <h3 class="section-title">${t("quickActions")}</h3>
     <div class="options-grid">
       <div class="option-card" onclick="navigateTo('labour-community')">
         <div class="option-icon" style="background: #FEF3C7; color: var(--sun-gold);"><i data-lucide="users-round"></i></div>
         <div>
-          <h4 class="option-title">Browse Community Requests</h4>
+          <h4 class="option-title">${t("browseCommunityRequests")}</h4>
           <p class="option-sub">Join group labour hiring requests in your village and earn daily wage.</p>
         </div>
-        <div class="option-link">Browse Requests <i data-lucide="arrow-right" style="width: 16px;"></i></div>
+        <div class="option-link">${t("browseRequests")} <i data-lucide="arrow-right" style="width: 16px;"></i></div>
       </div>
 
       <div class="option-card" onclick="navigateTo('labour-jobs')">
         <div class="option-icon"><i data-lucide="briefcase"></i></div>
         <div>
-          <h4 class="option-title">Incoming Individual Jobs</h4>
+          <h4 class="option-title">${t("incomingIndividualJobs")}</h4>
           <p class="option-sub">Review direct farmer requests sent to your profile.</p>
         </div>
-        <div class="option-link">View Jobs <i data-lucide="arrow-right" style="width: 16px;"></i></div>
+        <div class="option-link">${t("viewJobs")} <i data-lucide="arrow-right" style="width: 16px;"></i></div>
       </div>
     </div>
   `;
@@ -1616,8 +1639,8 @@ function renderLabourDashboard() {
 function renderLabourCommunity() {
   appContainer.innerHTML = `
     <div style="margin-bottom: 1.5rem;">
-      <h2 class="section-title">Community Labour Groups in ${state.currentUser.village || 'Kopargaon'}</h2>
-      <p style="color: var(--text-muted); font-size: 0.95rem;">Tap "Mark Interested" to join group work. Seat slots update atomically on the server.</p>
+      <h2 class="section-title">${t("communityGroupsInVillage")} ${state.currentUser.village || 'Kopargaon'}</h2>
+      <p style="color: var(--text-muted); font-size: 0.95rem;">${t("tapMarkInterested")}</p>
     </div>
 
     <div style="display: flex; flex-direction: column; gap: 1.5rem;">
@@ -1634,7 +1657,7 @@ function renderLabourCommunity() {
               </div>
               <div style="text-align: right;">
                 <span class="payment-badge ${req.status === 'open' ? 'pending' : 'paid'}">
-                  ${req.status === 'open' ? 'OPEN' : 'FILLED ✓'}
+                  ${req.status === 'open' ? t('openStatus') : t('filledStatus')}
                 </span>
                 <div style="font-size: 1.1rem; font-weight: 700; color: var(--leaf-green); margin-top: 0.25rem;">₹${req.dailyWage} / day</div>
               </div>
@@ -1651,7 +1674,6 @@ function renderLabourCommunity() {
             </div>
 
             ${isJoined ? `
-              <!-- Group Chat Coordination -->
               <div style="margin-top: 1rem; border-top: 1px dashed var(--border-subtle); padding-top: 0.85rem;">
                 <h4 style="font-size: 0.88rem; font-weight: 700; color: var(--forest-deep); margin-bottom: 0.4rem;">💬 ${t("communityChatTitle")}</h4>
                 <div class="chat-box">
@@ -1665,7 +1687,7 @@ function renderLabourCommunity() {
 
                 <div style="display: flex; gap: 0.5rem; margin-top: 0.75rem;">
                   <input type="text" id="chat-input-${req.id}" placeholder="${t('typeMessagePlaceholder')}" class="filter-input" style="flex: 1;">
-                  <button class="btn-primary btn-sm" onclick="sendCommunityChatMessage('${req.id}')">Send</button>
+                  <button class="btn-primary btn-sm" onclick="sendCommunityChatMessage('${req.id}')">${t("send")}</button>
                 </div>
               </div>
             ` : ''}
@@ -1722,11 +1744,11 @@ function sendCommunityChatMessage(reqId) {
 function renderLabourJobs() {
   appContainer.innerHTML = `
     <div style="margin-bottom: 1.5rem;">
-      <h2 class="section-title">Incoming Individual Jobs</h2>
+      <h2 class="section-title">${t("incomingIndividualJobs")}</h2>
       <p style="color: var(--text-muted); font-size: 0.95rem;">Farmers requesting individual hiring.</p>
     </div>
     <div style="background: white; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 1.5rem;">
-      <p style="color: var(--text-muted);">No pending individual jobs right now. Browse community requests above!</p>
+      <p style="color: var(--text-muted);">${t("noPendingJobs")}</p>
     </div>
   `;
 }
@@ -1734,12 +1756,12 @@ function renderLabourJobs() {
 function renderLabourProfilePage() {
   appContainer.innerHTML = `
     <div style="margin-bottom: 1.5rem;">
-      <h2 class="section-title">My Worker Profile</h2>
+      <h2 class="section-title">${t("myWorkerProfile")}</h2>
     </div>
     <div style="background: white; border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 2rem; max-width: 600px;">
       <h3 style="color: var(--forest-deep);">${state.currentUser.name}</h3>
-      <p style="color: var(--text-muted);">Skill: ${state.currentUser.skill || 'Harvesting Specialist'}</p>
-      <p style="color: var(--text-muted);">Village: ${state.currentUser.village || 'Kopargaon'}</p>
+      <p style="color: var(--text-muted);">${t("skillLabel")}: ${state.currentUser.skill || 'Harvesting Specialist'}</p>
+      <p style="color: var(--text-muted);">${t("villageLabel")}: ${state.currentUser.village || 'Kopargaon'}</p>
     </div>
   `;
 }
@@ -1747,15 +1769,15 @@ function renderLabourProfilePage() {
 function renderLabourEarnings() {
   appContainer.innerHTML = `
     <div style="margin-bottom: 1.5rem;">
-      <h2 class="section-title">My Earnings Report</h2>
+      <h2 class="section-title">${t("myEarningsReport")}</h2>
     </div>
     <div class="stats-grid">
       <div class="stat-card">
-        <div class="stat-card-label">This Month</div>
+        <div class="stat-card-label">${t("thisMonth")}</div>
         <div class="stat-card-value" style="color: var(--leaf-green);">₹10,800</div>
       </div>
       <div class="stat-card">
-        <div class="stat-card-label">Lifetime Total</div>
+        <div class="stat-card-label">${t("lifetimeTotal")}</div>
         <div class="stat-card-value" style="color: var(--sun-gold);">₹25,800</div>
       </div>
     </div>
@@ -1769,33 +1791,32 @@ function renderDealerDashboard() {
   appContainer.innerHTML = `
     <div class="dashboard-top">
       <div>
-        <h2 class="greeting-text">Namaskar, ${state.currentUser.name} 🚜</h2>
+        <h2 class="greeting-text">${t("greeting")}, ${state.currentUser.name} 🚜</h2>
         <p style="color: var(--text-muted); font-size: 0.88rem; margin-top: 0.2rem;">📍 ${state.currentUser.businessName || 'Equipment Owner & Dealer'}</p>
       </div>
     </div>
 
-    <!-- Analytics Summary -->
     <div class="stats-grid">
       <div class="stat-card" style="border-top: 3px solid var(--forest-deep);">
-        <div class="stat-card-label">Active Machinery Listings</div>
+        <div class="stat-card-label">${t("activeMachineryListings")}</div>
         <div class="stat-card-value" style="color: var(--forest-deep);">4 Units</div>
       </div>
       <div class="stat-card" style="border-top: 3px solid var(--sun-gold);">
-        <div class="stat-card-label">Bookings This Month</div>
+        <div class="stat-card-label">${t("bookingsThisMonth")}</div>
         <div class="stat-card-value" style="color: var(--sun-gold);">18 Bookings</div>
       </div>
       <div class="stat-card" style="border-top: 3px solid var(--leaf-green);">
-        <div class="stat-card-label">Monthly Revenue</div>
+        <div class="stat-card-label">${t("monthlyRevenue")}</div>
         <div class="stat-card-value" style="color: var(--leaf-green);">₹1,44,000</div>
       </div>
     </div>
 
-    <h3 class="section-title">Quick Actions</h3>
+    <h3 class="section-title">${t("quickActions")}</h3>
     <div class="options-grid">
       <div class="option-card" onclick="navigateTo('dealer-fleet')">
         <div class="option-icon"><i data-lucide="tractor"></i></div>
         <div>
-          <h4 class="option-title">My Equipment Fleet</h4>
+          <h4 class="option-title">${t("myEquipmentFleet")}</h4>
           <p class="option-sub">Manage tractors, harvesters, hourly rates &amp; availability.</p>
         </div>
         <div class="option-link">Manage Fleet <i data-lucide="arrow-right" style="width: 16px;"></i></div>
@@ -1803,7 +1824,7 @@ function renderDealerDashboard() {
       <div class="option-card" onclick="navigateTo('dealer-analytics')">
         <div class="option-icon" style="background: #DCFCE7; color: var(--status-confirmed);"><i data-lucide="bar-chart-2"></i></div>
         <div>
-          <h4 class="option-title">Analytics &amp; Revenue</h4>
+          <h4 class="option-title">${t("analyticsRevenue")}</h4>
           <p class="option-sub">Track monthly bookings and most-requested equipment performance.</p>
         </div>
         <div class="option-link">View Analytics <i data-lucide="arrow-right" style="width: 16px;"></i></div>
@@ -1815,8 +1836,8 @@ function renderDealerDashboard() {
 function renderDealerFleet() {
   appContainer.innerHTML = `
     <div style="margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center;">
-      <h2 class="section-title">My Equipment Fleet</h2>
-      <button class="btn-primary" onclick="alert('Add equipment listing simulator...')">+ Add Machine</button>
+      <h2 class="section-title">${t("myEquipmentFleet")}</h2>
+      <button class="btn-primary" onclick="alert('${t("addEquipmentSimulator")}')">${t("addMachine")}</button>
     </div>
     <div class="cards-grid">
       ${APP_DATA.equipmentList.slice(0, 2).map(eq => `
@@ -1825,7 +1846,7 @@ function renderDealerFleet() {
           <div class="item-body">
             <h4 class="item-title">${eq.name}</h4>
             <div class="item-price">₹${eq.hourlyRate} / hour</div>
-            <button class="btn-secondary btn-sm" onclick="alert('Rates updated!')">Edit Rate</button>
+            <button class="btn-secondary btn-sm" onclick="alert('${t("ratesUpdated")}')">${t("editRate")}</button>
           </div>
         </div>
       `).join("")}
@@ -1836,10 +1857,10 @@ function renderDealerFleet() {
 function renderDealerRequests() {
   appContainer.innerHTML = `
     <div style="margin-bottom: 1.5rem;">
-      <h2 class="section-title">Incoming Rental Requests</h2>
+      <h2 class="section-title">${t("incomingRentalRequests")}</h2>
     </div>
     <div style="background: white; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 1.5rem;">
-      <p style="color: var(--text-muted);">No pending requests.</p>
+      <p style="color: var(--text-muted);">${t("noPendingRequests")}</p>
     </div>
   `;
 }
@@ -1882,10 +1903,10 @@ function openRatingModal(bookingId, title) {
       `).join("")}
     </div>
 
-    <textarea placeholder="Write review comments..." class="filter-input" style="width: 100%; height: 75px; margin-bottom: 1.25rem;"></textarea>
+    <textarea placeholder="${t("writeReviewPlaceholder") || 'Write review comments...'}" class="filter-input" style="width: 100%; height: 75px; margin-bottom: 1.25rem;"></textarea>
 
     <div style="text-align: right;">
-      <button class="btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn-secondary" onclick="closeModal()">${t("cancel")}</button>
       <button class="btn-primary" onclick="submitRating('${bookingId}')">${t("submitReview")}</button>
     </div>
   `;
@@ -1894,7 +1915,7 @@ function openRatingModal(bookingId, title) {
 
 function submitRating(bookingId) {
   closeModal();
-  alert("⭐ Rating and permanent review recorded! Thank you.");
+  alert(t("ratingSubmitted"));
   renderCurrentView();
 }
 
