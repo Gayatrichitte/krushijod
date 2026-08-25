@@ -54,10 +54,51 @@ function persistState() {
   }
 }
 
+function getLocalizedValue(value) {
+  if (!value) return "";
+  if (typeof value === "string") return value;
+  if (typeof value === "object") {
+    return value[state.currentLang] || value.en || Object.values(value)[0] || "";
+  }
+  return String(value);
+}
+
 // Helper: Translation lookup
-function t(key) {
+function t(key, params = {}) {
   const dict = APP_DATA.translations[state.currentLang] || APP_DATA.translations.en;
-  return dict[key] || APP_DATA.translations.en[key] || key;
+  let value = dict[key] || APP_DATA.translations.en[key] || key;
+
+  Object.entries(params).forEach(([paramKey, paramValue]) => {
+    const safeValue = typeof paramValue === "object" ? getLocalizedValue(paramValue) : paramValue;
+    value = value.replace(new RegExp(`\\{${paramKey}\\}`, "g"), String(safeValue));
+  });
+
+  return value;
+}
+
+function getNotificationText(notification) {
+  if (notification.textKey) {
+    return t(notification.textKey, notification.params || {});
+  }
+  return notification.text || "";
+}
+
+function getLocalizedTimeText(timeValue) {
+  if (!timeValue || typeof timeValue !== "string") return "";
+
+  const localizedMap = {
+    "Just now": { mr: "अद्याप", hi: "अभी अभी", en: "Just now" },
+    "10 mins ago": { mr: "१० मिनिटांपूर्वी", hi: "१० मिनट पहले", en: "10 mins ago" },
+    "1 hour ago": { mr: "१ तासापूर्वी", hi: "१ घंटे पहले", en: "1 hour ago" },
+    "3 hours ago": { mr: "३ तासांपूर्वी", hi: "३ घंटे पहले", en: "3 hours ago" },
+    "Yesterday": { mr: "काल", hi: "कल", en: "Yesterday" },
+    "Today": { mr: "आज", hi: "आज", en: "Today" },
+    "Tomorrow": { mr: "उद्या", hi: "कल", en: "Tomorrow" }
+  };
+
+  const match = localizedMap[timeValue];
+  if (match) return match[state.currentLang] || match.en || timeValue;
+  return timeValue;
 }
 
 // ==========================================
@@ -75,17 +116,17 @@ const krushiBackend = {
 
     try {
       const req = state.communityRequests.find(r => r.id === requestId);
-      if (!req) return { success: false, message: "Request not found." };
+      if (!req) return { success: false, message: t("communityRequestNotFound") };
 
       if (req.joinedUserEmails.includes(userEmail)) {
         this._lock = false;
-        return { success: false, message: "You have already joined this community group." };
+        return { success: false, message: t("communityAlreadyJoined") };
       }
 
       if (req.joinedWorkers >= req.requiredWorkers || req.status === "filled") {
         req.status = "filled";
         this._lock = false;
-        return { success: false, message: "Sorry, all seats for this group are already filled!" };
+        return { success: false, message: t("communitySeatsFull") };
       }
 
       // Atomic increment
@@ -105,12 +146,12 @@ const krushiBackend = {
       this._lock = false;
       return {
         success: true,
-        message: `Successfully joined group! (${req.joinedWorkers}/${req.requiredWorkers})`,
+        message: t("communityJoinedSuccess", { joined: req.joinedWorkers, total: req.requiredWorkers }),
         filled: req.status === "filled"
       };
     } catch (err) {
       this._lock = false;
-      return { success: false, message: "Transaction error occurred." };
+      return { success: false, message: t("communityTransactionError") };
     }
   },
 
@@ -323,8 +364,8 @@ function renderNotificationsList() {
 
   container.innerHTML = filtered.map(n => `
     <div class="notification-item" style="${n.read ? '' : 'font-weight: 600; background: var(--leaf-light); border-radius: 4px; padding: 0.5rem;'}">
-      <p style="color: var(--text-dark); margin-bottom: 0.2rem;">${n.text}</p>
-      <span style="font-size: 0.75rem; color: var(--text-muted);">${n.time}</span>
+      <p style="color: var(--text-dark); margin-bottom: 0.2rem;">${getNotificationText(n)}</p>
+      <span style="font-size: 0.75rem; color: var(--text-muted);">${getLocalizedTimeText(n.time)}</span>
     </div>
   `).join("");
 }
@@ -727,18 +768,18 @@ function openGoogleAccountPicker() {
       ${APP_DATA.demoGoogleAccounts.map(acc => `
         <div style="display: flex; align-items: center; justify-content: space-between; padding: 0.85rem 1rem; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); cursor: pointer;"
              onmouseover="this.style.backgroundColor='#F0F7F2'" onmouseout="this.style.backgroundColor='white'"
-             onclick="completeAuth('${acc.name}', '${acc.email}', '${acc.role}', '${acc.village}')">
+             onclick="completeAuth('${getLocalizedValue(acc.name)}', '${acc.email}', '${acc.role}', '${acc.village}')">
           <div style="display: flex; align-items: center; gap: 0.85rem;">
             <div style="width: 38px; height: 38px; border-radius: 50%; background: var(--leaf-green); color: white; font-weight: 700; display: flex; align-items: center; justify-content: center;">
-              ${acc.name.charAt(0)}
+              ${getLocalizedValue(acc.name).charAt(0)}
             </div>
             <div>
-              <strong style="font-size: 0.95rem;">${acc.name}</strong>
+              <strong style="font-size: 0.95rem;">${getLocalizedValue(acc.name)}</strong>
               <div style="font-size: 0.8rem; color: var(--text-muted);">${acc.email}</div>
             </div>
           </div>
           <span style="font-size: 0.75rem; background: #DCFCE7; color: var(--status-confirmed); font-weight: 700; padding: 0.2rem 0.5rem; border-radius: 4px;">
-            ${acc.role.toUpperCase()}
+            ${acc.role === 'farmer' ? t('roleFarmer') : acc.role === 'labour' ? t('roleLabour') : t('roleDealer')}
           </span>
         </div>
       `).join("")}
@@ -772,7 +813,8 @@ function completeAuth(name, email, role, village) {
   persistState();
   closeModal();
   updateUIStrings();
-  alert(`✅ Successfully authenticated as ${name} (${role.toUpperCase()})! Role is fixed to your account.`);
+  const roleLabel = role === 'farmer' ? t('roleFarmer') : role === 'labour' ? t('roleLabour') : t('roleDealer');
+  alert(t("authSuccess", { name, role: roleLabel }));
   navigateTo(`${role}-dash`);
 }
 
@@ -875,13 +917,13 @@ function renderFarmerDashboard() {
           <span class="payment-badge pending">${t("paymentPending")}</span>
         </div>
         <div class="contact-action-bar">
-          <button class="btn-primary btn-sm" onclick="alert('Calling owner at ${activeBooking.unlockedPhone}...')">
+          <button class="btn-primary btn-sm" onclick="alert(t('callingOwnerPhone', { phone: '${activeBooking.unlockedPhone}' }))">
             <i data-lucide="phone" style="width: 14px;"></i> Call Owner
           </button>
           <button class="btn-secondary btn-sm" onclick="openRatingModal('${activeBooking.id}', '${activeBooking.title}')">
             <i data-lucide="star" style="width: 14px;"></i> Complete &amp; Rate
           </button>
-          <button class="btn-secondary btn-sm" style="color: #DC2626;" onclick="alert('${t("disputeReported")}')">
+          <button class="btn-secondary btn-sm" style="color: #DC2626;" onclick="alert(t('disputeReported'))">
             ${t("disputeBooking")}
           </button>
         </div>
@@ -933,9 +975,9 @@ function renderFarmerDashboard() {
           <div class="item-card">
             <div class="item-body">
               <div class="labour-card-header">
-                <img src="${l.avatar}" class="avatar-img">
+                <img src="${l.avatar}" class="avatar-img" alt="${getLocalizedValue(l.name)}">
                 <div>
-                  <h4 class="item-title">${l.name}</h4>
+                  <h4 class="item-title">${getLocalizedValue(l.name)}</h4>
                   <span style="font-size: 0.85rem; color: var(--leaf-green); font-weight: 600;">${l.skillName[state.currentLang] || l.skillName.en}</span>
                   <div style="font-size: 0.8rem; color: var(--text-muted);">📍 ${l.distanceKm} km • ~${l.etaMins} mins ETA</div>
                 </div>
@@ -999,9 +1041,9 @@ function renderLabourSearch() {
           <div class="item-card">
             <div class="item-body">
               <div class="labour-card-header">
-                <img src="${labour.avatar}" class="avatar-img" alt="${labour.name}">
+                <img src="${labour.avatar}" class="avatar-img" alt="${getLocalizedValue(labour.name)}">
                 <div style="flex: 1;">
-                  <h4 class="item-title">${labour.name}</h4>
+                  <h4 class="item-title">${getLocalizedValue(labour.name)}</h4>
                   <span style="font-size: 0.85rem; color: var(--leaf-green); font-weight: 600;">${skillText}</span>
                   <div style="font-size: 0.8rem; color: var(--text-muted);">⭐ ${labour.rating} (${labour.reviewCount} reviews)</div>
                 </div>
@@ -1032,13 +1074,13 @@ function openLabourModal(labourId) {
 
   modalBody.innerHTML = `
     <div class="modal-header">
-      <h3 class="modal-title">${labour.name} — Profile</h3>
+      <h3 class="modal-title">${getLocalizedValue(labour.name)} — Profile</h3>
       <button class="close-btn" onclick="closeModal()">✕</button>
     </div>
     <div style="display: flex; gap: 1rem; margin-bottom: 1.25rem; align-items: center;">
       <img src="${labour.avatar}" style="width: 75px; height: 75px; border-radius: 50%; object-fit: cover;">
       <div>
-        <h4 style="font-size: 1.2rem; font-weight: 700;">${labour.name}</h4>
+        <h4 style="font-size: 1.2rem; font-weight: 700;">${getLocalizedValue(labour.name)}</h4>
         <p style="color: var(--leaf-green); font-weight: 600;">${skillText}</p>
         <p style="font-size: 0.85rem; color: var(--text-muted);">📍 ${labour.village} • ${labour.distanceKm} km (~${labour.etaMins} mins ETA)</p>
       </div>
@@ -1072,11 +1114,12 @@ function openLabourModal(labourId) {
 
 function confirmLabourHire(labourId) {
   const labour = APP_DATA.labourList.find(l => l.id === labourId);
+  const labourName = getLocalizedValue(labour.name);
   const newBooking = {
     id: "book-" + Date.now(),
     resourceType: "labour",
-    title: labour.name + " (" + (labour.skillName[state.currentLang] || labour.skillName.en) + ")",
-    providerName: labour.name,
+    title: labourName + " (" + (labour.skillName[state.currentLang] || labour.skillName.en) + ")",
+    providerName: labourName,
     date: labour.availability,
     village: labour.village,
     rate: "₹" + labour.dailyWage + "/day",
@@ -1091,7 +1134,8 @@ function confirmLabourHire(labourId) {
   state.notifications.unshift({
     id: "n-" + Date.now(),
     role: "farmer",
-    text: `Agricultural Labour booking for ${labour.name} confirmed for ${labour.availability}.`,
+    textKey: "notificationLabourBookingConfirmed",
+    params: { name: labour.name, date: labour.availability },
     time: "Just now",
     read: false
   });
@@ -1099,7 +1143,7 @@ function confirmLabourHire(labourId) {
   persistState();
   closeModal();
   updateNotificationBadge();
-  alert(`✅ Booking Confirmed with ${labour.name}! Phone details unlocked in dashboard.`);
+  alert(t("labourBookingConfirmed", { name: labourName }));
   navigateTo("farmer-bookings");
 }
 
@@ -1125,7 +1169,7 @@ function renderFarmerCommunity() {
             <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem; margin-bottom: 0.75rem;">
               <div>
                 <h3 style="font-size: 1.2rem; font-weight: 700; color: var(--forest-deep);">${req.cropType}</h3>
-                <p style="font-size: 0.88rem; color: var(--text-muted);">Farmer: ${req.farmerName} • 📍 ${req.village} • Date: ${req.workDate}</p>
+                <p style="font-size: 0.88rem; color: var(--text-muted);">Farmer: ${getLocalizedValue(req.farmerName)} • 📍 ${req.village} • Date: ${req.workDate}</p>
               </div>
               <div style="text-align: right;">
                 <span class="payment-badge ${req.status === 'open' ? 'pending' : 'paid'}">
@@ -1413,7 +1457,8 @@ function confirmEquipmentBooking(equipId) {
   state.notifications.unshift({
     id: "n-" + Date.now(),
     role: "farmer",
-    text: `Equipment booking for ${equip.name} confirmed for ${equip.availability}.`,
+    textKey: "notificationEquipmentConfirmed",
+    params: { name: equip.name, date: equip.availability },
     time: "Just now",
     read: false
   });
@@ -1421,7 +1466,7 @@ function confirmEquipmentBooking(equipId) {
   persistState();
   closeModal();
   updateNotificationBadge();
-  alert(`🚜 Machinery Rental Confirmed with ${equip.ownerName}! Phone details unlocked in dashboard.`);
+  alert(t("equipmentRentalConfirmed", { owner: equip.ownerName }));
   navigateTo("farmer-bookings");
 }
 
@@ -1470,10 +1515,10 @@ function renderDealersSection() {
         <div style="background: white; border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 1.75rem; box-shadow: var(--shadow-sm);">
           <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 1rem;">
             <div>
-              <h3 style="font-size: 1.25rem; font-weight: 700; color: var(--forest-deep);">${dealer.name}</h3>
-              <p style="color: var(--text-muted); font-size: 0.9rem;">📍 ${dealer.location} • Contact: ${dealer.contactPerson}</p>
+            <h3 style="font-size: 1.25rem; font-weight: 700; color: var(--forest-deep);">${getLocalizedValue(dealer.name)}</h3>
+            <p style="color: var(--text-muted); font-size: 0.9rem;">📍 ${dealer.location} • Contact: ${getLocalizedValue(dealer.contactPerson)}</p>
             </div>
-            <button class="btn-primary btn-sm" onclick="alert('${t("callingDealer")} ${dealer.name} at ${dealer.phone}...')">
+          <button class="btn-primary btn-sm" onclick="alert(t('callingDealerName', { name: '${getLocalizedValue(dealer.name)}', phone: '${dealer.phone}' }))">
               <i data-lucide="phone" style="width: 14px;"></i> ${dealer.phone}
             </button>
           </div>
@@ -1525,9 +1570,9 @@ function renderFarmerBookings() {
               <div>Total: ₹${b.totalAmount || 3500}</div>
             </div>
             <div class="contact-action-bar">
-              <button class="btn-primary btn-sm" onclick="alert('Calling ${b.providerName}...')">${t("callPhone")}</button>
+              <button class="btn-primary btn-sm" onclick="alert(t('callingProvider', { name: '${b.providerName}' }))">${t("callPhone")}</button>
               <button class="btn-secondary btn-sm" onclick="openRatingModal('${b.id}', '${b.title}')">${t("rateAndReview")}</button>
-              <button class="btn-secondary btn-sm" style="color: #DC2626;" onclick="alert('Dispute reported.')">${t("reportIssue")}</button>
+              <button class="btn-secondary btn-sm" style="color: #DC2626;" onclick="alert(t('disputeReported'))">${t("reportIssue")}</button>
             </div>
           </div>
         `).join("")}
@@ -1653,7 +1698,7 @@ function renderLabourCommunity() {
             <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem; margin-bottom: 0.75rem;">
               <div>
                 <h3 style="font-size: 1.2rem; font-weight: 700; color: var(--forest-deep);">${req.cropType}</h3>
-                <p style="font-size: 0.88rem; color: var(--text-muted);">Farmer: ${req.farmerName} • 📍 ${req.village} • Date: ${req.workDate}</p>
+                <p style="font-size: 0.88rem; color: var(--text-muted);">Farmer: ${getLocalizedValue(req.farmerName)} • 📍 ${req.village} • Date: ${req.workDate}</p>
               </div>
               <div style="text-align: right;">
                 <span class="payment-badge ${req.status === 'open' ? 'pending' : 'paid'}">

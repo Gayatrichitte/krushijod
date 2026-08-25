@@ -31,6 +31,8 @@
   box-sizing: border-box;
   margin: 0;
   padding: 0;
+  cursor: default;
+  user-select: none;
 }
 
 body {
@@ -39,6 +41,36 @@ body {
   color: var(--text-dark);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+}
+
+button,
+a,
+.icon-btn,
+.lang-selector,
+.header-nav-links a,
+.sidebar-nav-item,
+.auth-tab-btn,
+.close-btn,
+.location-pill,
+.option-card,
+.role-card-select,
+[onclick],
+input[type="submit"],
+input[type="button"],
+input[type="checkbox"],
+input[type="radio"] {
+  cursor: pointer;
+  user-select: none;
+}
+
+input,
+textarea {
+  cursor: text;
+  user-select: text;
+}
+
+select {
+  cursor: pointer;
 }
 
 /* =====================================================

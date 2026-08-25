@@ -44,9 +44,9 @@
 
         <!-- Language Switcher -->
         <select id="lang-select" class="lang-selector">
-          <option value="mr">मराठी</option>
+          <option value="mr" selected>मराठी</option>
           <option value="hi">हिन्दी</option>
-          <option value="en" selected>English</option>
+          <option value="en">English</option>
         </select>
 
         <!-- Notification Bell -->
@@ -57,7 +57,7 @@
 
         <!-- Auth Action: Login / Register -->
         <div id="auth-actions-group" style="display: flex; gap: 0.5rem;">
-          <button id="auth-combined-btn" class="btn-primary btn-sm" onclick="openLoginModal()">Login / Register</button>
+          <button id="auth-combined-btn" class="btn-primary btn-sm" onclick="openLoginModal()"></button>
         </div>
       </div>
     </div>
@@ -66,8 +66,8 @@
   <!-- Notification Dropdown Popover -->
   <div id="notification-popover" class="notification-popover" style="display: none;">
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; border-bottom: 1px solid var(--border-subtle); padding-bottom: 0.5rem;">
-      <h4 id="notifications-title" style="font-size: 0.95rem; font-weight: 700;">Notifications</h4>
-      <span style="font-size: 0.75rem; color: var(--leaf-green); cursor: pointer;" id="mark-read-btn">Mark all read</span>
+      <h4 id="notifications-title" style="font-size: 0.95rem; font-weight: 700;"></h4>
+      <span style="font-size: 0.75rem; color: var(--leaf-green); cursor: pointer;" id="mark-read-btn"></span>
     </div>
     <div id="notifications-list-container"></div>
   </div>
