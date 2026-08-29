@@ -1114,6 +1114,7 @@ function openLabourModal(labourId) {
 
 function confirmLabourHire(labourId) {
   const labour = APP_DATA.labourList.find(l => l.id === labourId);
+  if (!labour) return;
   const labourName = getLocalizedValue(labour.name);
   const newBooking = {
     id: "book-" + Date.now(),
@@ -1433,6 +1434,7 @@ function updatePriceCalc(hourlyRate, transportFee) {
 
 function confirmEquipmentBooking(equipId) {
   const equip = APP_DATA.equipmentList.find(e => e.id === equipId);
+  if (!equip) return;
   const hours = parseInt(document.getElementById("calc-hours").value) || 4;
   const total = (equip.hourlyRate * hours) + equip.transportFee;
 
@@ -1472,6 +1474,7 @@ function confirmEquipmentBooking(equipId) {
 
 function openLiveVideoModal(equipId) {
   const equip = APP_DATA.equipmentList.find(e => e.id === equipId);
+  if (!equip) return;
 
   modalBody.innerHTML = `
     <div class="modal-header">
