@@ -797,7 +797,7 @@ const APP_DATA = {
       reviewCount: 42,
       verified: true,
       availability: "Available Tomorrow",
-      image: "https://images.unsplash.com/photo-1592982537447-6f2a6a0c7c18?w=900&auto=format&fit=crop&q=80",
+      image: "https://share.google/kGY5aRIulk28t02wD",
       rtoData: {
         regNo: "MH-17-AB-4521 (Demo Data)",
         model: "Mahindra 575 DI XP Plus",
@@ -823,7 +823,7 @@ const APP_DATA = {
       reviewCount: 38,
       verified: true,
       availability: "Available Today",
-      image: "https://images.unsplash.com/photo-1500937386664-56d1dfef3854?w=900&auto=format&fit=crop&q=80",
+      image: "https://share.google/kGY5aRIulk28t02wD",
       rtoData: {
         regNo: "MH-17-CC-8901 (Demo Data)",
         model: "Shaktiman Sugarcane & Grain Harvester 3737",
@@ -849,7 +849,7 @@ const APP_DATA = {
       reviewCount: 18,
       verified: true,
       availability: "Available Tomorrow",
-      image: "https://images.unsplash.com/photo-1464226184884-fa52ac9c2d0d?w=900&auto=format&fit=crop&q=80",
+      image: "https://share.google/kGY5aRIulk28t02wD",
       rtoData: {
         regNo: "MH-15-EX-2234 (Demo Data)",
         model: "Maschio VIRAT 185",
