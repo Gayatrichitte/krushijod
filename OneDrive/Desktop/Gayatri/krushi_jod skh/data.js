@@ -719,7 +719,7 @@ const APP_DATA = {
       availability: "Available Tomorrow",
       phone: "+91 98221 45890",
       verifiedBadge: true,
-      avatar: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150&auto=format&fit=crop&q=80",
+      avatar: "https://ui-avatars.com/api/?name=Ramesh+Patil&background=E3F2E8&color=1E3A2F&size=200&rounded=true",
       bio: "Expert in sugarcane, wheat and soybean harvesting with 8 years of Kopargaon village experience."
     },
     {
@@ -738,7 +738,7 @@ const APP_DATA = {
       availability: "Available Today",
       phone: "+91 94237 88123",
       verifiedBadge: true,
-      avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80",
+      avatar: "https://ui-avatars.com/api/?name=Sunil+Jadhav&background=E3F2E8&color=1E3A2F&size=200&rounded=true",
       bio: "Specializes in deep soil tilling, bed formation for onion and pomegranate orchards."
     },
     {
@@ -757,7 +757,7 @@ const APP_DATA = {
       availability: "Available Tomorrow",
       phone: "+91 97654 32109",
       verifiedBadge: true,
-      avatar: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&auto=format&fit=crop&q=80",
+      avatar: "https://ui-avatars.com/api/?name=Rekha+Shinde&background=F6E7D8&color=3B2E25&size=200&rounded=true",
       bio: "Precise seed sowing and onion seedling transplanting expert with large skilled women group."
     },
     {
@@ -776,7 +776,7 @@ const APP_DATA = {
       availability: "Available Today",
       phone: "+91 99212 90876",
       verifiedBadge: true,
-      avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&auto=format&fit=crop&q=80",
+      avatar: "https://ui-avatars.com/api/?name=Dnyaneshwar+Pawar&background=E9F1E1&color=2E3D2F&size=200&rounded=true",
       bio: "Trained safety applicator with chemical safety certification for grape and pomegranate crops."
     }
   ],
