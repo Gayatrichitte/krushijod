@@ -15,7 +15,7 @@
   <header class="header">
     <div class="header-container">
       <!-- Hamburger for mobile -->
-      <button id="sidebar-toggle-btn" class="icon-btn sidebar-toggle" title="Menu">
+      <button id="sidebar-toggle-btn" class="icon-btn sidebar-toggle" title="Menu" aria-label="Toggle Navigation">
         <i data-lucide="menu" style="width: 20px; height: 20px;"></i>
       </button>
 
@@ -26,19 +26,19 @@
       <!-- Public Navigation Links (Visible on desktop header) -->
       <nav id="header-nav-container">
         <ul class="header-nav-links">
-          <li><a href="#" id="nav-link-home" onclick="handleNavClick('home', event)">Home</a></li>
+          <li><a href="#" id="nav-link-home" onclick="handleNavClick('landing', event)">Home</a></li>
           <li><a href="#" id="nav-link-how" onclick="handleNavClick('howitworks', event)">How It Works</a></li>
-          <li><a href="#" id="nav-link-labour" onclick="handleNavClick('labour', event)">Labour</a></li>
-          <li><a href="#" id="nav-link-equipment" onclick="handleNavClick('equipment', event)">Equipment</a></li>
-          <li><a href="#" id="nav-link-community" onclick="handleNavClick('community', event)">Community</a></li>
-          <li><a href="#" id="nav-link-dealers" onclick="handleNavClick('dealers', event)">Dealers</a></li>
+          <li><a href="#" id="nav-link-labour" onclick="handleNavClick('farmer-labour', event)">Labour</a></li>
+          <li><a href="#" id="nav-link-equipment" onclick="handleNavClick('farmer-equip', event)">Equipment</a></li>
+          <li><a href="#" id="nav-link-community" onclick="handleNavClick('farmer-community', event)">Community</a></li>
+          <li><a href="#" id="nav-link-dealers" onclick="handleNavClick('farmer-dealers', event)">Dealers</a></li>
           <li><a href="#" id="nav-link-about" onclick="handleNavClick('about', event)">About</a></li>
         </ul>
       </nav>
 
       <div class="header-actions">
         <!-- Low Bandwidth Mode Toggle -->
-        <button id="low-data-btn" class="icon-btn" title="Toggle Low Bandwidth Mode" onclick="toggleLowDataMode()">
+        <button id="low-data-btn" class="icon-btn" title="Toggle Low Bandwidth Mode" onclick="toggleLowDataMode(event)">
           <i data-lucide="wifi-off" style="width: 18px; height: 18px;"></i>
         </button>
 
@@ -52,11 +52,11 @@
         <!-- Notification Bell -->
         <button id="notif-btn" class="icon-btn" title="Notifications">
           <i data-lucide="bell" style="width: 18px; height: 18px;"></i>
-          <span class="badge-dot" id="notif-dot"></span>
+          <span class="badge-dot" id="notif-dot" style="display: none;"></span>
         </button>
 
         <!-- Auth Action: Login / Register -->
-        <div id="auth-actions-group" style="display: flex; gap: 0.5rem;">
+        <div id="auth-actions-group" style="display: flex; gap: 0.5rem; align-items: center;">
           <button id="auth-combined-btn" class="btn-primary btn-sm" onclick="openLoginModal()"></button>
         </div>
       </div>
@@ -66,7 +66,7 @@
   <!-- Notification Dropdown Popover -->
   <div id="notification-popover" class="notification-popover" style="display: none;">
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; border-bottom: 1px solid var(--border-subtle); padding-bottom: 0.5rem;">
-      <h4 id="notifications-title" style="font-size: 0.95rem; font-weight: 700;"></h4>
+      <h4 id="notifications-title" style="font-size: 0.95rem; font-weight: 700; margin: 0;"></h4>
       <span style="font-size: 0.75rem; color: var(--leaf-green); cursor: pointer;" id="mark-read-btn"></span>
     </div>
     <div id="notifications-list-container"></div>
@@ -114,7 +114,11 @@
     </div>
   </footer>
 
-  <!-- Include Application Scripts -->
+  <!-- External Libraries -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- Application Scripts -->
+  <script src="supabase-config.js"></script>
   <script src="data.js"></script>
   <script src="app.js"></script>
 </body>
